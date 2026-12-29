@@ -1,4 +1,4 @@
-const delay = 300000;
+importScripts('settings.js');
 const alarm = 'tabnap';
 const session = chrome.storage.session;
 let queue = Promise.resolve();
@@ -14,6 +14,7 @@ function schedule(change) {
       await session.set({since, selected});
       return;
     }
+    const delay = (await readMinutes()) * 60000;
     const tabs = await chrome.tabs.query({});
     const now = Date.now();
     const next = {}, active = {};
@@ -61,3 +62,4 @@ async function start() {
 chrome.runtime.onInstalled.addListener(start);
 chrome.runtime.onStartup.addListener(start);
 start();
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());

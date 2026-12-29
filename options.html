@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>TabNap · 休眠设置</title>
+  <link rel="stylesheet" href="options.css" />
+  <script defer src="settings.js"></script>
+  <script defer src="options.js"></script>
+  <main>
+    <header><img src="icons/128.png" width="58" alt="" />TabNap</header>
+    <form>
+      <h1>后台多久后让标签页休眠？</h1>
+      <p>休眠会释放页面占用的内存，切回标签时重新加载</p>
+      <div id="choices" aria-label="常用时长" role="group">
+        <button type="button" value="5">5 分钟</button>
+        <button type="button" value="15">15 分钟</button>
+        <button type="button" value="30">30 分钟</button>
+        <button type="button" value="60">1 小时</button>
+      </div>
+      <label
+        >自定义
+        <input type="number" required min="1" max="1440" step="1" disabled />
+        分钟</label
+      >
+      <small>可填 1 到 1440 的整数，默认 5 分钟</small>
+      <footer>
+        <button type="submit" disabled>保存设置</button
+        ><output aria-live="polite"></output>
+      </footer>
+    </form>
+    <aside>
+      <strong>哪些标签页会保持唤醒？</strong>
+      <p>每个窗口选中的标签、固定的标签、正在发声或禁止自动休眠的页面</p>
+      <p>未保存的内容可能丢失。编辑长文时，建议先固定标签页</p>
+    </aside>
+  </main>
+</html>
