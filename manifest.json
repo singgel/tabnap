@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "TabNap 5",
+  "version": "1.0.0",
+  "description": "后台满 5 分钟后休眠。固定、发声、当前选中和禁止自动休眠的标签页保留。",
+  "minimum_chrome_version": "120",
+  "permissions": ["alarms", "storage"],
+  "background": {"service_worker": "worker.js"}
+}
