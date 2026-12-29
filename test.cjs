@@ -29,8 +29,12 @@ const tabs = [
   ...t,
 }));
 const event = { addListener() {} };
+let minutes;
 const chrome = {
+  action: { onClicked: event },
+
   storage: {
+    local: { get: async () => ({ minutes }) },
     session: {
       get: async () => structuredClone(state),
       set: async (x) => Object.assign(state, structuredClone(x)),
@@ -53,6 +57,10 @@ const chrome = {
   runtime: { onInstalled: event, onStartup: event },
 };
 const ctx = vm.createContext({ chrome, Date: { now: () => now }, console });
+ctx.importScripts = (name) =>
+  vm.runInContext(fs.readFileSync(dir + '/' + name, 'utf8'), ctx, {
+    filename: dir + '/' + name,
+  });
 vm.runInContext(fs.readFileSync(dir + '/worker.js', 'utf8'), ctx, {
   filename: dir + '/worker.js',
 });
@@ -74,6 +82,26 @@ vm.runInContext(fs.readFileSync(dir + '/worker.js', 'utf8'), ctx, {
   now++;
   await ctx.schedule();
   assert.deepEqual(calls, [1, 0, 7]);
+  for (minutes of [0, -1, 1.5, 1441, null, '15'])
+    assert.equal(await ctx.readMinutes(), 5);
+  minutes = 1440;
+  assert.equal(await ctx.readMinutes(), 1440);
+  tabs[3].audible = false;
+  now += 60000;
+  await ctx.schedule();
+  assert.deepEqual(calls, [1, 0, 7]);
+  minutes = 1;
+  await ctx.schedule();
+  assert.deepEqual(calls, [1, 0, 7, 3]);
+  tabs[4].autoDiscardable = true;
+  tabs[4].lastAccessed = now;
+  await ctx.schedule();
+  now += 59999;
+  await ctx.schedule();
+  assert.deepEqual(calls, [1, 0, 7, 3]);
+  now++;
+  await ctx.schedule();
+  assert.deepEqual(calls, [1, 0, 7, 3, 4]);
   console.log(
     'PASS: threshold, selection, protection, reset, multiple windows',
   );
